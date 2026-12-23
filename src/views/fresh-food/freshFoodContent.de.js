@@ -35,15 +35,12 @@ export const de = {
   },
 
   live: {
-    ariaLabel: "Ergebnisse der letzten sieben abgeschlossenen Tage",
-    period: "Letzte sieben abgeschlossene Tage",
-    live: "LIVE",
-    snapshot: "LETZTER BESTÄTIGTER STAND",
+    ariaLabel: "Geprüftes Wochenergebnis",
+    snapshot: "GEPRÜFTE ERGEBNISSE",
     production: "Produktion",
-    linesChanged: "Änderungen an Produktionsaufträgen (Positionen)",
-    profitImpact: "Gewinnwirkung im Verhältnis zum Umsatz",
-    wasteReduction: "geschätzte Abfallreduktion in Prozent des ursprünglichen Abfalls",
-    updated: "Aktualisiert",
+    linesChanged: "geänderte Positionen im Produktionsplan",
+    profitImpact: "geschätzter Cashflow-Effekt in Prozent des Umsatzes",
+    wasteReduction: "geschätzter Rückgang der Abfallquote",
   },
 
   problem: {

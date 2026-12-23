@@ -31,7 +31,7 @@ async function withEnvironment(values, callback) {
   }
 }
 
-test("production proxies the complete Juliette path to Railway", async () => {
+test("production ignores the former client portal even if its origin is still configured", async () => {
   await withEnvironment({
     VERCEL_ENV: "production",
     JULIETTE_PORTAL_ORIGIN: "https://example-production.up.railway.app",
@@ -65,14 +65,6 @@ test("production proxies the complete Juliette path to Railway", async () => {
         {
           source: "/restaurant-profit-brain-demo",
           destination: "/demo-common/index.html?demo=restaurant",
-        },
-        {
-          source: "/juliette",
-          destination: "https://example-production.up.railway.app/juliette",
-        },
-        {
-          source: "/juliette/:path*",
-          destination: "https://example-production.up.railway.app/juliette/:path*",
         },
       ],
       afterFiles: [],
@@ -137,7 +129,7 @@ test("legacy demo asset URLs resolve to retained image files", async () => {
   }
 });
 
-test("production fails closed when the configured destination is unsafe", async () => {
+test("obsolete portal settings cannot create external rewrites", async () => {
   for (const origin of [
     "http://example-production.up.railway.app",
     "https://user:password@example-production.up.railway.app",
@@ -146,12 +138,13 @@ test("production fails closed when the configured destination is unsafe", async 
     "not-a-url",
   ]) {
     await withEnvironment({ VERCEL_ENV: "production", JULIETTE_PORTAL_ORIGIN: origin }, async () => {
-      await assert.rejects(nextConfig.rewrites());
+      const { beforeFiles } = await nextConfig.rewrites();
+      assert.ok(beforeFiles.every(({ destination }) => /^\/(?!\/)/.test(destination)));
     });
   }
 });
 
-test("production portal responses are private and excluded from indexing", async () => {
+test("retired portal URLs remain excluded from caching and indexing", async () => {
   await withEnvironment({ VERCEL_ENV: "production" }, async () => {
     assert.deepEqual(await nextConfig.headers(), [
       {

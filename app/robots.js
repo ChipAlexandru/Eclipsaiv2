@@ -38,7 +38,7 @@ export default function robots() {
       ...AI_ALLOWED.map((ua) => ({ userAgent: ua, allow: "/", disallow: ["/juliette", "/avolta-demo", "/api/avolta-demo"] })),
       // Block low-value scrapers.
       ...BLOCKED.map((ua) => ({ userAgent: ua, disallow: "/" })),
-      // Catch-all: allow the public site but keep the private client portal out.
+      // Catch-all: allow the public site but keep retired portal URLs excluded.
       { userAgent: "*", allow: "/", disallow: ["/juliette", "/avolta-demo", "/api/avolta-demo"] },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,

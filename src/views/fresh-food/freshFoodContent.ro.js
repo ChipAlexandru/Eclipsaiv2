@@ -35,15 +35,12 @@ export const ro = {
   },
 
   live: {
-    ariaLabel: "Rezultatele ultimelor șapte zile încheiate",
-    period: "Ultimele șapte zile încheiate",
-    live: "LIVE",
-    snapshot: "ULTIMELE REZULTATE VERIFICATE",
+    ariaLabel: "Rezultate săptămânale verificate",
+    snapshot: "REZULTATE VERIFICATE",
     production: "Producție",
-    linesChanged: "modificări ale comenzilor de producție (linii)",
-    profitImpact: "impact asupra profitului ca procent din vânzări",
-    wasteReduction: "reducere estimată a risipei ca procent din risipa inițială",
-    updated: "Actualizat la",
+    linesChanged: "linii modificate în comenzile de producție",
+    profitImpact: "impact estimat asupra fluxului de numerar ca procent din vânzări",
+    wasteReduction: "reducere estimată a ratei de risipă",
   },
 
   problem: {
