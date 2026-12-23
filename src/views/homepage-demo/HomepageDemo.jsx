@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { DM_Mono, Manrope, Newsreader } from "next/font/google";
 import { en as originalContent } from "../fresh-food/freshFoodContent.en.js";
 import { LOCALES } from "../fresh-food/locales.js";
-import initialLiveResults from "../../../public/homepage-live-results.json";
+import weeklyResults from "../../../public/homepage-live-results.json";
 import "../fresh-food/freshFood.css";
 import "./homepageDemo.css";
 
@@ -31,7 +31,6 @@ const dmMono = DM_Mono({
 
 const ASSETS = "/assets/fresh-food";
 const CALENDLY_URL = "https://calendly.com/chip-alexandru/discovery-call";
-const LIVE_RESULTS_SCHEMA = "eclipsai-homepage-live-results-v1";
 const LOCALE_TAGS = {
   en: "en-GB",
   de: "de-CH",
@@ -40,18 +39,6 @@ const LOCALE_TAGS = {
   ro: "ro-RO",
 };
 const SECTION_HASHES = new Set(["#top", "#approach", "#proof", "#vision", "#start"]);
-
-function validLiveResults(value) {
-  return Boolean(
-    value
-    && value.schema_version === LIVE_RESULTS_SCHEMA
-    && value.status === "live"
-    && Number.isInteger(value.production_lines_changed)
-    && Number.isFinite(value.profit_impact_share_of_sales)
-    && Number.isFinite(value.estimated_waste_reduction_share)
-    && typeof value.updated_label === "string"
-  );
-}
 
 function localeTag(locale) {
   return LOCALE_TAGS[locale] || LOCALE_TAGS.en;
@@ -65,19 +52,14 @@ function formatPercent(value, locale) {
   }).format(Number(value) * 100) + "%";
 }
 
-function formatUpdatedAt(value, locale) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
+function formatWeek(period, locale) {
   return new Intl.DateTimeFormat(localeTag(locale), {
     day: "numeric",
     month: "long",
     year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-    timeZone: "Europe/Zurich",
-    timeZoneName: "short",
-  }).format(date);
+    timeZone: "UTC",
+  }).formatRange(new Date(period.start_date), new Date(period.end_date))
+    .replace(/\s*–\s*/gu, "–");
 }
 
 function renderProfitBrainPhrase(value) {
@@ -414,29 +396,8 @@ export function FreshFoodHomepage({ content = originalContent }) {
   const demoCloseRef = useRef(null);
   const [showcaseIndex, setShowcaseIndex] = useState(0);
   const [isDemoOpen, setIsDemoOpen] = useState(false);
-  const [liveResults, setLiveResults] = useState({ ...initialLiveResults, display_status: "snapshot" });
-  const [hasResolvedLiveResults, setHasResolvedLiveResults] = useState(false);
   const c = content;
   const embeddedDemoLocale = c.locale === "de" ? "de" : "en";
-
-  useEffect(() => {
-    let active = true;
-    fetch("/api/homepage-live-results", { cache: "no-store" })
-      .then((response) => {
-        if (!response.ok) throw new Error("Live results are unavailable.");
-        return response.json();
-      })
-      .then((results) => {
-        if (active && validLiveResults(results)) setLiveResults(results);
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setHasResolvedLiveResults(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   useEffect(() => {
     const previousLanguage = document.documentElement.lang;
@@ -601,36 +562,23 @@ export function FreshFoodHomepage({ content = originalContent }) {
                 </p>
               </div>
 
-              <aside className="homepage-demo-results" aria-label={c.live.ariaLabel} aria-busy={!hasResolvedLiveResults}>
-                {!hasResolvedLiveResults ? (
-                  <div className="homepage-demo-results-loading" aria-hidden="true">
-                    <i /><i /><i /><i />
-                  </div>
-                ) : (
-                  <>
-                    <div className="homepage-demo-result homepage-demo-result-profit">
-                      <b>{formatPercent(liveResults.profit_impact_share_of_sales, c.locale)}</b>
-                      <span>{c.live.profitImpact}</span>
-                    </div>
-                    <div className="homepage-demo-result">
-                      <b>{formatPercent(-liveResults.estimated_waste_reduction_share, c.locale)}</b>
-                      <span>{c.live.wasteReduction}</span>
-                    </div>
-                    <div className="homepage-demo-result">
-                      <b>{liveResults.production_lines_changed.toLocaleString(localeTag(c.locale))}</b>
-                      <span>{c.live.linesChanged}</span>
-                    </div>
-                    <div className="homepage-demo-results-footer">
-                      <span className="homepage-demo-results-period">
-                        <span>{c.live.period}</span>
-                        <span className={`homepage-demo-live-label${liveResults.display_status === "live" ? "" : " is-snapshot"}`}>
-                          {liveResults.display_status === "live" ? c.live.live : c.live.snapshot}
-                        </span>
-                      </span>
-                      <span>{c.live.updated} {formatUpdatedAt(liveResults.updated_at, c.locale)}</span>
-                    </div>
-                  </>
-                )}
+              <aside className="homepage-demo-results" aria-label={c.live.ariaLabel}>
+                <div className="homepage-demo-result homepage-demo-result-profit">
+                  <b>{formatPercent(weeklyResults.profit_impact_share_of_sales, c.locale)}</b>
+                  <span>{c.live.profitImpact}</span>
+                </div>
+                <div className="homepage-demo-result">
+                  <b>{formatPercent(-weeklyResults.estimated_waste_reduction_share, c.locale)}</b>
+                  <span>{c.live.wasteReduction}</span>
+                </div>
+                <div className="homepage-demo-result">
+                  <b>{weeklyResults.production_lines_changed.toLocaleString(localeTag(c.locale))}</b>
+                  <span>{c.live.linesChanged}</span>
+                </div>
+                <div className="homepage-demo-results-footer">
+                  <span className="homepage-demo-results-period">{formatWeek(weeklyResults.period, c.locale)}</span>
+                  <span className="homepage-demo-live-label is-snapshot">{c.live.snapshot}</span>
+                </div>
               </aside>
 
             </div>

@@ -35,15 +35,12 @@ export const it = {
   },
 
   live: {
-    ariaLabel: "Risultati degli ultimi sette giorni completati",
-    period: "Ultimi sette giorni completati",
-    live: "LIVE",
-    snapshot: "ULTIMI RISULTATI VERIFICATI",
+    ariaLabel: "Risultati settimanali verificati",
+    snapshot: "RISULTATI VERIFICATI",
     production: "Produzione",
-    linesChanged: "modifiche agli ordini di produzione (righe)",
-    profitImpact: "impatto sul profitto in percentuale delle vendite",
-    wasteReduction: "riduzione stimata degli sprechi in percentuale rispetto agli sprechi iniziali",
-    updated: "Aggiornato il",
+    linesChanged: "righe degli ordini di produzione modificate",
+    profitImpact: "impatto di cassa stimato in percentuale delle vendite",
+    wasteReduction: "riduzione stimata del tasso di spreco",
   },
 
   problem: {

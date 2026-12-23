@@ -8,38 +8,34 @@ const resultsPath = path.join(root, "public", "homepage-live-results.json");
 const componentPath = path.join(root, "src", "views", "homepage-demo", "HomepageDemo.jsx");
 const routePath = path.join(root, "app", "api", "homepage-live-results", "route.js");
 
-test("homepage live results contain the verified September 9 seven-day window", () => {
+test("the public snapshot contains only the verified weekly figures and dates", () => {
   const results = JSON.parse(fs.readFileSync(resultsPath, "utf8"));
-
-  assert.equal(results.schema_version, "eclipsai-homepage-live-results-v1");
-  assert.equal(results.status, "live");
-  assert.deepEqual(results.period, {
-    label: "Last seven completed days",
-    start_date: "2026-09-03",
-    end_date: "2026-09-09",
+  assert.deepEqual(results, {
+    schema_version: "eclipsai-homepage-live-results-v1",
+    status: "snapshot",
+    display_status: "snapshot",
+    period: { label: "14–20 December 2026", start_date: "2026-12-14", end_date: "2026-12-20" },
+    production_lines_changed: 443,
+    profit_impact_share_of_sales: 0.012985163505183,
+    estimated_waste_reduction_share: 0.242206813820197,
+    updated_at: "2026-12-21T06:49+01:00",
+    updated_label: "21 December 2026 at 06:49 CET",
   });
-  assert.equal(results.production_lines_changed, 494);
-  assert.equal((results.profit_impact_share_of_sales * 100).toFixed(1), "0.5");
-  assert.equal((results.estimated_waste_reduction_share * 100).toFixed(1), "17.8");
 });
 
-test("homepage renders the live endpoint and retains the verified snapshot as fallback", () => {
+test("the homepage and public endpoint share the dated snapshot without network access", () => {
   const component = fs.readFileSync(componentPath, "utf8");
   const route = fs.readFileSync(routePath, "utf8");
-
-  assert.match(component, /fetch\("\/api\/homepage-live-results"/);
-  assert.match(component, /liveResults\.production_lines_changed/);
-  assert.doesNotMatch(component, /homepage-demo-results-section/);
-  assert.match(component, /homepage-demo-results-footer[\s\S]*homepage-demo-live-label/);
-  assert.doesNotMatch(component, /<b>553<\/b>/);
-  assert.match(route, /JULIETTE_PORTAL_ORIGIN/);
-  assert.match(route, /\/public\/homepage-live-results\.json/);
-  assert.match(route, /fallbackResults/);
-  assert.match(route, /display_status/);
-  assert.match(route, /remoteReached && isCurrent \? "live" : "snapshot"/);
+  for (const source of [route, component]) {
+    assert.match(source, /public\/homepage-live-results\.json/);
+    assert.doesNotMatch(source, /JULIETTE_PORTAL_ORIGIN|fetch\s*\(/);
+  }
+  assert.match(component, /period\.start_date/);
+  assert.match(component, /period\.end_date/);
+  assert.doesNotMatch(component, /aria-busy|hasResolvedLiveResults/);
 });
 
-test("all localized homepages carry the live-result and demo controls", () => {
+test("all localized homepages carry the weekly result and demo controls", () => {
   for (const locale of ["en", "de", "fr", "it", "ro"]) {
     const contentPath = path.join(root, "src", "views", "fresh-food", `freshFoodContent.${locale}.js`);
     const content = fs.readFileSync(contentPath, "utf8");

@@ -3,11 +3,7 @@
 const nextConfig = {
   reactStrictMode: true,
 
-  // Keep Railway as the sole authentication owner. Production requests under
-  // /juliette are proxied server-side, so the browser stays on eclipsai.com.
-  // Preview and local builds deliberately cannot reach live client data.
   async rewrites() {
-    const origin = productionJuliettePortalOrigin();
     const publicPages = [
       ...legacyDemoAssetRewrites,
       freshFoodDemoRewrite,
@@ -19,29 +15,7 @@ const nextConfig = {
       restaurantLegacyDemoRewrite,
     ];
 
-    if (!origin) {
-      return {
-        beforeFiles: publicPages,
-        afterFiles: [],
-        fallback: [],
-      };
-    }
-
-    return {
-      beforeFiles: [
-        ...publicPages,
-        {
-          source: "/juliette",
-          destination: `${origin}/juliette`,
-        },
-        {
-          source: "/juliette/:path*",
-          destination: `${origin}/juliette/:path*`,
-        },
-      ],
-      afterFiles: [],
-      fallback: [],
-    };
+    return { beforeFiles: publicPages, afterFiles: [], fallback: [] };
   },
 
   // Prevent search engines and AI crawlers from indexing Vercel preview
@@ -204,33 +178,5 @@ const restaurantLegacyDemoRewrite = {
   source: "/restaurant-profit-brain-demo",
   destination: "/demo-common/index.html?demo=restaurant",
 };
-
-function productionJuliettePortalOrigin() {
-  if (process.env.VERCEL_ENV !== "production") return null;
-
-  const configured = process.env.JULIETTE_PORTAL_ORIGIN;
-  if (!configured) return null;
-
-  let parsed;
-  try {
-    parsed = new URL(configured);
-  } catch {
-    throw new Error("JULIETTE_PORTAL_ORIGIN must be a valid HTTPS origin.");
-  }
-
-  const hasUnexpectedParts = (
-    parsed.protocol !== "https:"
-    || parsed.username
-    || parsed.password
-    || parsed.pathname !== "/"
-    || parsed.search
-    || parsed.hash
-  );
-  if (hasUnexpectedParts) {
-    throw new Error("JULIETTE_PORTAL_ORIGIN must be an HTTPS origin without credentials, a path, query, or fragment.");
-  }
-
-  return parsed.origin;
-}
 
 module.exports = nextConfig;

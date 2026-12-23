@@ -35,15 +35,12 @@ export const fr = {
   },
 
   live: {
-    ariaLabel: "Résultats des sept derniers jours clôturés",
-    period: "Sept derniers jours clôturés",
-    live: "LIVE",
-    snapshot: "DERNIERS RÉSULTATS VÉRIFIÉS",
+    ariaLabel: "Résultats hebdomadaires vérifiés",
+    snapshot: "RÉSULTATS VÉRIFIÉS",
     production: "Production",
-    linesChanged: "commandes de production modifiées (lignes)",
-    profitImpact: "impact sur le profit en part du chiffre d'affaires",
-    wasteReduction: "réduction estimée des pertes en pourcentage des pertes initiales",
-    updated: "Actualisé le",
+    linesChanged: "lignes de commande de production modifiées",
+    profitImpact: "effet de trésorerie estimé en part du chiffre d’affaires",
+    wasteReduction: "baisse estimée du taux de pertes",
   },
 
   problem: {

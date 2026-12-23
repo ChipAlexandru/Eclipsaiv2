@@ -39,15 +39,12 @@ export const en = {
   },
 
   live: {
-    ariaLabel: "Results for the last seven completed days",
-    period: "Last seven completed days",
-    live: "LIVE",
-    snapshot: "LATEST VERIFIED",
+    ariaLabel: "Verified weekly results",
+    snapshot: "VERIFIED RESULTS",
     production: "Production",
-    linesChanged: "production order changes (lines)",
-    profitImpact: "profit impact as share of sales",
-    wasteReduction: "estimated waste reduction as a percentage of initial waste",
-    updated: "Updated",
+    linesChanged: "production order lines changed",
+    profitImpact: "estimated cash impact as a share of sales",
+    wasteReduction: "estimated reduction in the waste rate",
   },
 
   problem: {
